@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Apache ECharts Live Crypto Terminal (Hyperliquid + 9 Exchanges)</title>
+  <script src="https://cdn.jsdelivr.net/npm/echarts@5.6.0/dist/echarts.min.js"></script>
+  <style>
+    :root {
+      --bg: #0b0f17;
+      --panel: #121826;
+      --border: #20293d;
+      --text: #e5ecf6;
+      --muted: #8b9bb4;
+      --green: #22c55e;
+      --red: #ef4444;
+      --accent: #38bdf8;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 16px;
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+      padding: 12px 16px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+    .title-group h1 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 600;
+    }
+    .title-group p {
+      margin: 3px 0 0;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    select, input, button {
+      background: #0d1320;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 6px 10px;
+      font-size: 13px;
+    }
+    button {
+      cursor: pointer;
+      background: #172338;
+      border-color: #2b3c5e;
+    }
+    button:hover { background: #1f304d; }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .stat {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+    }
+    .stat .label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .stat .value { font-size: 16px; font-weight: 600; margin-top: 4px; font-variant-numeric: tabular-nums; }
+    .grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+    @media (max-width: 1024px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+    }
+    .card h2 {
+      margin: 0 0 8px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .badge {
+      font-size: 11px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: #152538;
+      color: var(--accent);
+      font-weight: 500;
+    }
+    #klineChart { width: 100%; height: 460px; }
+    #depthChart { width: 100%; height: 460px; }
+    #compareChart { width: 100%; height: 280px; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+      margin-top: 10px;
+      font-variant-numeric: tabular-nums;
+    }
+    th, td {
+      text-align: right;
+      padding: 6px 8px;
+      border-bottom: 1px solid var(--border);
+    }
+    th:first-child, td:first-child, th:nth-child(2), td:nth-child(2) { text-align: left; }
+    th { color: var(--muted); font-weight: 500; }
+    .ok { color: var(--green); }
+    .err { color: var(--red); }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="title-group">
+      <h1>Apache ECharts Live Crypto Terminal</h1>
+      <p>Candlesticks, MA7/MA25, L2 order book depth, and 10-exchange spreads over Server-Sent Events</p>
+    </div>
+    <div class="controls">
+      <select id="exchangeSelect" aria-label="Exchange">
+        <option value="hyperliquid" selected>Hyperliquid (Live WS)</option>
+        <option value="binance">Binance</option>
+        <option value="bybit">Bybit</option>
+        <option value="okx">OKX</option>
+        <option value="bitget">Bitget</option>
+        <option value="kucoin">KuCoin</option>
+        <option value="gate">Gate.io</option>
+        <option value="coinbase">Coinbase</option>
+        <option value="kraken">Kraken</option>
+        <option value="htx">HTX</option>
+      </select>
+      <input id="symbolInput" value="BTC" size="6" aria-label="Base symbol" />
+      <select id="intervalSelect" aria-label="Interval">
+        <option value="1m">1m</option>
+        <option value="5m">5m</option>
+        <option value="15m" selected>15m</option>
+        <option value="1h">1h</option>
+        <option value="4h">4h</option>
+        <option value="1d">1d</option>
+      </select>
+      <button id="reloadBtn" type="button">Load</button>
+    </div>
+  </header>
+
+  <section class="stats">
+    <div class="stat"><div class="label">Mid Price</div><div class="value" id="statMid">-</div></div>
+    <div class="stat"><div class="label">Spread (bps)</div><div class="value" id="statSpread">-</div></div>
+    <div class="stat"><div class="label">Hyperliquid Funding (1h)</div><div class="value" id="statFunding">-</div></div>
+    <div class="stat"><div class="label">Open Interest</div><div class="value" id="statOi">-</div></div>
+    <div class="stat"><div class="label">Stream Status</div><div class="value" id="statStream">Connecting...</div></div>
+  </section>
+
+  <section class="grid">
+    <div class="card">
+      <h2>
+        <span id="klineTitle">BTC Candlestick + Volume (Hyperliquid 15m)</span>
+        <span class="badge" id="klineBadge">REST + WS</span>
+      </h2>
+      <div id="klineChart"></div>
+    </div>
+    <div class="card">
+      <h2>
+        <span id="depthTitle">L2 Order Book Depth</span>
+        <span class="badge" id="depthBadge">Live</span>
+      </h2>
+      <div id="depthChart"></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>
+      <span id="compareTitle">10-Exchange Spread &amp; Mid-Price Comparison</span>
+      <button id="refreshCompareBtn" type="button">Refresh 10 Exchanges</button>
+    </h2>
+    <div id="compareChart"></div>
+    <table>
+      <thead>
+        <tr>
+          <th>Exchange</th>
+          <th>Market</th>
+          <th>Best Bid</th>
+          <th>Best Ask</th>
+          <th>Mid Price</th>
+          <th>Spread (bps)</th>
+          <th>Latency</th>
+        </tr>
+      </thead>
+      <tbody id="compareBody"></tbody>
+    </table>
+  </section>
+
+  <script>
+    const klineChart = echarts.init(document.getElementById('klineChart'));
+    const depthChart = echarts.init(document.getElementById('depthChart'));
+    const compareChart = echarts.init(document.getElementById('compareChart'));
+
+    let bars = [];
+    let eventSource = null;
+
+    function fmtPrice(v) {
+      if (typeof v !== 'number' || !Number.isFinite(v)) return '-';
+      return v >= 100 ? v.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : v.toPrecision(6);
+    }
+
+    function fmtTime(ts) {
+      const d = new Date(ts);
+      return d.toISOString().slice(5, 16).replace('T', ' ');
+    }
+
+    function calcMA(data, period) {
+      const out = [];
+      for (let i = 0; i < data.length; i++) {
+        if (i < period - 1) {
+          out.push(null);
+          continue;
+        }
+        let sum = 0;
+        for (let j = 0; j < period; j++) sum += data[i - j].close;
+        out.push(Number((sum / period).toFixed(4)));
+      }
+      return out;
+    }
+
+    function renderKline() {
+      const dates = bars.map((b) => fmtTime(b.timestamp));
+      const ohlc = bars.map((b) => [b.open, b.close, b.low, b.high]);
+      const vols = bars.map((b, idx) => ({
+        value: b.volume,
+        itemStyle: { color: b.close >= b.open ? 'rgba(34,197,94,0.55)' : 'rgba(239,68,68,0.55)' },
+      }));
+
+      klineChart.setOption({
+        animation: false,
+        backgroundColor: 'transparent',
+        tooltip: {
+          trigger: 'axis',
+          axisPointer: { type: 'cross' },
+          backgroundColor: '#0f172a',
+          borderColor: '#334155',
+          textStyle: { color: '#e2e8f0', fontSize: 12 },
+        },
+        legend: {
+          data: ['OHLC', 'MA7', 'MA25'],
+          textStyle: { color: '#94a3b8' },
+          top: 0,
+        },
+        axisPointer: { link: [{ xAxisIndex: 'all' }] },
+        grid: [
+          { left: 62, right: 20, top: 32, height: '58%' },
+          { left: 62, right: 20, top: '72%', height: '16%' },
+        ],
+        xAxis: [
+          { type: 'category', data: dates, boundaryGap: true, axisLine: { lineStyle: { color: '#334155' } }, axisLabel: { color: '#94a3b8', fontSize: 11 } },
+          { type: 'category', gridIndex: 1, data: dates, boundaryGap: true, axisLabel: { show: false }, axisLine: { lineStyle: { color: '#334155' } } },
+        ],
+        yAxis: [
+          { scale: true, splitLine: { lineStyle: { color: '#1e293b' } }, axisLabel: { color: '#94a3b8', fontSize: 11 } },
+          { scale: true, gridIndex: 1, splitNumber: 2, splitLine: { show: false }, axisLabel: { color: '#64748b', fontSize: 10 } },
+        ],
+        dataZoom: [
+          { type: 'inside', xAxisIndex: [0, 1], start: 40, end: 100 },
+          { type: 'slider', xAxisIndex: [0, 1], top: '91%', height: 18, start: 40, end: 100, borderColor: '#334155', textStyle: { color: '#94a3b8' } },
+        ],
+        series: [
+          {
+            name: 'OHLC',
+            type: 'candlestick',
+            data: ohlc,
+            itemStyle: { color: '#22c55e', color0: '#ef4444', borderColor: '#22c55e', borderColor0: '#ef4444' },
+          },
+          { name: 'MA7', type: 'line', data: calcMA(bars, 7), smooth: true, showSymbol: false, lineStyle: { width: 1.4, color: '#38bdf8' } },
+          { name: 'MA25', type: 'line', data: calcMA(bars, 25), smooth: true, showSymbol: false, lineStyle: { width: 1.4, color: '#f59e0b' } },
+          { name: 'Volume', type: 'bar', xAxisIndex: 1, yAxisIndex: 1, data: vols },
+        ],
+      }, true);
+    }
+
+    function renderDepth(snapshot) {
+      if (!snapshot || snapshot.status !== 'ok') return;
+      document.getElementById('statMid').textContent = '$' + fmtPrice(snapshot.midPrice);
+      document.getElementById('statSpread').textContent = snapshot.spreadBps !== undefined ? snapshot.spreadBps.toFixed(3) + ' bps' : '-';
+
+      const bids = snapshot.bidCurve.map((p) => [p.price, p.cumulative]);
+      const asks = snapshot.askCurve.map((p) => [p.price, p.cumulative]);
+
+      depthChart.setOption({
+        animation: false,
+        backgroundColor: 'transparent',
+        tooltip: {
+          trigger: 'axis',
+          axisPointer: { type: 'cross' },
+          backgroundColor: '#0f172a',
+          borderColor: '#334155',
+          textStyle: { color: '#e2e8f0', fontSize: 12 },
+        },
+        legend: { data: ['Bids', 'Asks'], textStyle: { color: '#94a3b8' }, top: 0 },
+        grid: { left: 56, right: 16, top: 32, bottom: 32 },
+        xAxis: { type: 'value', scale: true, axisLine: { lineStyle: { color: '#334155' } }, axisLabel: { color: '#94a3b8', fontSize: 11 }, splitLine: { lineStyle: { color: '#1e293b' } } },
+        yAxis: { type: 'value', axisLabel: { color: '#94a3b8', fontSize: 11 }, splitLine: { lineStyle: { color: '#1e293b' } } },
+        series: [
+          {
+            name: 'Bids',
+            type: 'line',
+            step: 'end',
+            showSymbol: false,
+            data: bids,
+            lineStyle: { color: '#22c55e', width: 2 },
+            areaStyle: { color: 'rgba(34,197,94,0.22)' },
+          },
+          {
+            name: 'Asks',
+            type: 'line',
+            step: 'start',
+            showSymbol: false,
+            data: asks,
+            lineStyle: { color: '#ef4444', width: 2 },
+            areaStyle: { color: 'rgba(239,68,68,0.22)' },
+          },
+        ],
+      }, true);
+    }
+
+    function renderCompare(data) {
+      const okRows = data.exchanges.filter((e) => e.status === 'ok').sort((a, b) => (a.spreadBps ?? 999) - (b.spreadBps ?? 999));
+      compareChart.setOption({
+        animation: false,
+        backgroundColor: 'transparent',
+        tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' }, backgroundColor: '#0f172a', borderColor: '#334155', textStyle: { color: '#e2e8f0' } },
+        grid: { left: 95, right: 24, top: 14, bottom: 28 },
+        xAxis: { type: 'value', name: 'Spread (bps)', nameTextStyle: { color: '#94a3b8' }, axisLabel: { color: '#94a3b8' }, splitLine: { lineStyle: { color: '#1e293b' } } },
+        yAxis: { type: 'category', data: okRows.map((r) => r.exchange), axisLabel: { color: '#e2e8f0' }, axisLine: { lineStyle: { color: '#334155' } } },
+        series: [
+          {
+            name: 'Spread (bps)',
+            type: 'bar',
+            data: okRows.map((r) => r.spreadBps ?? 0),
+            itemStyle: { color: '#38bdf8', borderRadius: [0, 4, 4, 0] },
+          },
+        ],
+      }, true);
+
+      const tbody = document.getElementById('compareBody');
+      tbody.innerHTML = data.exchanges.map((ex) => {
+        if (ex.status !== 'ok') {
+          return `<tr><td>${ex.exchange}</td><td class="err" colspan="6">${ex.error || 'Error'}</td></tr>`;
+        }
+        return `<tr>
+          <td>${ex.exchange}</td>
+          <td>${ex.market}</td>
+          <td>$${fmtPrice(ex.bestBid)}</td>
+          <td>$${fmtPrice(ex.bestAsk)}</td>
+          <td>$${fmtPrice(ex.midPrice)}</td>
+          <td class="ok">${ex.spreadBps.toFixed(3)}</td>
+          <td>${ex.latencyMs} ms</td>
+        </tr>`;
+      }).join('');
+    }
+
+    function connectStream(exchange, symbol, interval) {
+      if (eventSource) {
+        eventSource.close();
+        eventSource = null;
+      }
+      if (exchange !== 'hyperliquid') {
+        document.getElementById('statStream').textContent = 'REST snapshot (' + exchange + ')';
+        document.getElementById('klineBadge').textContent = 'REST';
+        document.getElementById('depthBadge').textContent = 'Snapshot';
+        return;
+      }
+      document.getElementById('statStream').textContent = 'Hyperliquid WS live';
+      document.getElementById('klineBadge').textContent = 'Live WS';
+      document.getElementById('depthBadge').textContent = 'Live WS';
+
+      eventSource = new EventSource(`/api/stream?symbol=${encodeURIComponent(symbol)}&interval=${encodeURIComponent(interval)}`);
+      eventSource.addEventListener('depth', (ev) => {
+        renderDepth(JSON.parse(ev.data));
+      });
+      eventSource.addEventListener('candle', (ev) => {
+        const bar = JSON.parse(ev.data);
+        if (bars.length > 0 && bars[bars.length - 1].timestamp === bar.timestamp) {
+          bars[bars.length - 1] = bar;
+        } else if (bars.length === 0 || bar.timestamp > bars[bars.length - 1].timestamp) {
+          bars.push(bar);
+          if (bars.length > 180) bars.shift();
+        }
+        renderKline();
+      });
+      eventSource.addEventListener('ctx', (ev) => {
+        const ctx = JSON.parse(ev.data);
+        document.getElementById('statFunding').textContent = (ctx.funding * 100).toFixed(4) + '%';
+        document.getElementById('statOi').textContent = Number(ctx.openInterest).toLocaleString('en-US', { maximumFractionDigits: 1 });
+      });
+      eventSource.addEventListener('error', () => {
+        document.getElementById('statStream').textContent = 'Reconnecting...';
+      });
+    }
+
+    async function loadCompare() {
+      const symbol = document.getElementById('symbolInput').value.trim().toUpperCase() || 'BTC';
+      document.getElementById('compareTitle').textContent = `10-Exchange Spread & Mid-Price Comparison (${symbol})`;
+      const res = await fetch(`/api/compare?symbol=${encodeURIComponent(symbol)}`);
+      renderCompare(await res.json());
+    }
+
+    async function loadAll() {
+      const exchange = document.getElementById('exchangeSelect').value;
+      const symbol = document.getElementById('symbolInput').value.trim().toUpperCase() || 'BTC';
+      const interval = document.getElementById('intervalSelect').value;
+
+      document.getElementById('klineTitle').textContent = `${symbol} Candlestick + Volume (${exchange} ${interval})`;
+      document.getElementById('depthTitle').textContent = `${symbol} L2 Order Book Depth (${exchange})`;
+
+      const [cRes, dRes] = await Promise.all([
+        fetch(`/api/candles?exchange=${encodeURIComponent(exchange)}&symbol=${encodeURIComponent(symbol)}&interval=${encodeURIComponent(interval)}&limit=120`),
+        fetch(`/api/depth?exchange=${encodeURIComponent(exchange)}&symbol=${encodeURIComponent(symbol)}`),
+      ]);
+      const cData = await cRes.json();
+      bars = cData.bars || [];
+      renderKline();
+      renderDepth(await dRes.json());
+      connectStream(exchange, symbol, interval);
+      loadCompare();
+    }
+
+    document.getElementById('reloadBtn').addEventListener('click', loadAll);
+    document.getElementById('refreshCompareBtn').addEventListener('click', loadCompare);
+    window.addEventListener('resize', () => {
+      klineChart.resize();
+      depthChart.resize();
+      compareChart.resize();
+    });
+
+    loadAll();
+  </script>
+</body>
+</html>
