@@ -1,36 +1,75 @@
 {
   "name": "echarts-crypto-live",
-  "version": "0.1.0",
-  "description": "Real-time crypto candlestick, L2 order book depth, and 10-exchange spread dashboard built with Apache ECharts v5 and TypeScript.",
+  "version": "0.1.1",
+  "description": "Real-time crypto candlestick, L2 order book depth, and 10-exchange spread dashboard built with Apache ECharts v5, TypeScript, and the Siebly SDKs (Hyperliquid, Binance, Bybit, OKX, Bitget, KuCoin, Gate, Coinbase, Kraken, HTX). Read-only, no API keys.",
   "type": "module",
   "license": "MIT",
+  "author": "harbourlark",
   "bin": {
     "echarts-crypto-live": "./dist/server.js"
   },
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./server": {
+      "types": "./dist/server.d.ts",
+      "import": "./dist/server.js"
+    },
+    "./package.json": "./package.json"
+  },
   "scripts": {
     "build": "tsc",
     "typecheck": "tsc --noEmit",
     "start": "node dist/server.js",
-    "smoke": "node dist/smoke.js"
+    "smoke": "node dist/smoke.js",
+    "prepublishOnly": "npm run typecheck && npm run build"
   },
   "keywords": [
     "echarts",
     "apache-echarts",
-    "hyperliquid",
-    "candlestick",
-    "orderbook",
+    "echarts-candlestick",
+    "candlestick-chart",
     "depth-chart",
-    "crypto",
+    "orderbook",
+    "order-book",
+    "l2-order-book",
+    "crypto-dashboard",
+    "crypto-chart",
+    "realtime",
     "websocket",
     "sse",
-    "typescript",
-    "nodejs",
+    "server-sent-events",
+    "hyperliquid",
+    "hyperliquid-api",
+    "hyperliquid-sdk",
     "binance",
+    "binance-api",
     "bybit",
+    "bybit-api",
     "okx",
-    "kraken"
+    "okx-api",
+    "bitget",
+    "bitget-api",
+    "kucoin",
+    "kucoin-api",
+    "gateio",
+    "gateio-api",
+    "coinbase",
+    "coinbase-api",
+    "kraken",
+    "kraken-api",
+    "htx",
+    "htx-api",
+    "crypto-exchange-api",
+    "typescript",
+    "typescript-sdk",
+    "javascript-sdk",
+    "nodejs",
+    "siebly"
   ],
   "engines": {
     "node": ">=20.0.0"
@@ -53,7 +92,12 @@
   },
   "files": [
     "dist",
-    "public"
+    "!dist/smoke.*",
+    "public",
+    "README.md",
+    "LICENSE",
+    "CHANGELOG.md",
+    "SECURITY.md"
   ],
   "repository": {
     "type": "git",

@@ -453,7 +453,16 @@
       compareChart.resize();
     });
 
-    loadAll();
+    fetch('/api/health')
+      .then((r) => r.json())
+      .then((h) => {
+        if (h && h.defaults) {
+          document.getElementById('symbolInput').value = h.defaults.coin;
+          document.getElementById('intervalSelect').value = h.defaults.interval;
+        }
+      })
+      .catch(() => {})
+      .finally(loadAll);
   </script>
 </body>
 </html>
