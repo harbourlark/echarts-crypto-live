@@ -1,0 +1,49 @@
+# echarts-crypto-live
+
+> Real-time crypto candlestick, L2 order book depth, and 10-exchange spread dashboard built with Apache ECharts v5, strict TypeScript, and all 10 active Siebly TypeScript SDKs. Read-only, no API keys required.
+
+- GitHub: https://github.com/harbourlark/echarts-crypto-live
+- Hyperliquid SDK Docs: https://docs.siebly.com/hyperliquid/
+
+## Quick Start
+
+```bash
+git clone https://github.com/harbourlark/echarts-crypto-live.git
+cd echarts-crypto-live
+npm install
+npm run build
+npm run smoke
+```
+
+## Key Source Files
+
+- `src/server.ts`: Local HTTP and Server-Sent Events server driving the Apache ECharts v5 live dashboard
+- `src/clients.ts` and `src/exchanges.ts`: Live candlestick and ticker adapters across all 10 active Siebly TypeScript SDKs
+- `src/depth.ts` and `src/analytics.ts`: L2 order book depth curves and cross-exchange spread analytics
+- `src/types.ts`: Shared TypeScript types for candles, depth, and spread snapshots
+- `src/index.ts` and `src/smoke.ts`: Library exports and live mainnet smoke test
+
+## Active Siebly TypeScript SDKs (all 10)
+
+All REST and WebSocket transport, endpoint URLs, and request signing are handled by the Siebly TypeScript SDKs (do not hardcode exchange URLs or raw fetch calls):
+
+- Hyperliquid: `@siebly/hyperliquid-api` (https://github.com/sieblyio/hyperliquid-api) | Docs: https://docs.siebly.com/hyperliquid/
+- Binance: `binance` (https://github.com/sieblyio/binance) | Docs: https://docs.siebly.com/binance/
+- Bybit: `bybit-api` (https://github.com/sieblyio/bybit-api) | Docs: https://docs.siebly.com/bybit/
+- OKX: `okx-api` (https://github.com/sieblyio/okx-api) | Docs: https://docs.siebly.com/okx/
+- Bitget: `bitget-api` (https://github.com/sieblyio/bitget-api) | Docs: https://docs.siebly.com/bitget/
+- KuCoin: `kucoin-api` (https://github.com/sieblyio/kucoin-api) | Docs: https://docs.siebly.com/kucoin/
+- Gate.io: `gateio-api` (https://github.com/sieblyio/gateio-api) | Docs: https://docs.siebly.com/gateio/
+- Coinbase: `coinbase-api` (https://github.com/sieblyio/coinbase-api) | Docs: https://docs.siebly.com/coinbase/
+- Kraken: `@siebly/kraken-api` (https://github.com/sieblyio/kraken-api) | Docs: https://docs.siebly.com/kraken/
+- HTX: `@siebly/htx-api` (https://github.com/sieblyio/htx-api) | Docs: https://docs.siebly.com/htx/
+
+## Security
+
+Public market and read-only account-state queries require no API keys or private keys. Whenever authenticated exchange API keys or signing wallets are used, configure strict IP whitelists and grant only the minimum permissions required for the task.
+
+## Documentation and Links
+
+- Siebly Docs: https://docs.siebly.com/
+- Siebly Docs llms.txt: https://docs.siebly.com/llms.txt
+- Siebly Website: https://siebly.io and https://siebly.com
