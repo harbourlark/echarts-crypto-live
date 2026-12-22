@@ -74,6 +74,9 @@ Invalid or unknown arguments print an error and exit with code 2. `SIGINT` and `
 | `GET /api/candles` | `exchange` (default `hyperliquid`), `symbol` (default `BTC`), `interval` (default `15m`), `limit` (1 to 500, default 120) | `{ exchange, symbol, interval, count, bars }` |
 | `GET /api/depth` | `exchange`, `symbol` | Depth snapshot with best bid/ask, mid, spread bps, cumulative curves |
 | `GET /api/compare` | `symbol`, `exchanges` (comma separated or `all`, duplicates removed) | Per-exchange depth summaries |
+| `GET /api/analytics/imbalance` | `exchange`, `symbol`, `levels` (1 to 50, default 10) | Order book imbalance, micro-price, and ECharts v5 depth `echartsOption` |
+| `GET /api/analytics/spread` | `symbol`, `exchanges` | Cross-exchange spread summary, median mid, and ECharts v5 bar `echartsOption` |
+| `GET /api/analytics/funding` | `limit` (1 to 50, default 10) | Hyperliquid annualised funding extremes and ECharts v5 horizontal bar `echartsOption` |
 | `GET /api/stream` | `symbol`, `interval` | Server-Sent Events: `ready`, `depth`, `candle`, `ctx`, `error` |
 
 Validation rules:
@@ -106,13 +109,26 @@ const binance = getPublicClient('binance');
 await running.close();
 ```
 
+### Zero-network analytics and ECharts v5 option builders
+
+Import `echarts-crypto-live/analytics` to compute order book imbalance, cross-exchange spread summaries, candle VWAP, and Hyperliquid annualised funding rankings, or build ready-to-render Apache ECharts v5 option objects without making network calls:
+
+```ts
+import {
+  computeOrderBookImbalance,
+  buildEChartsCandlestickOption,
+  buildEChartsFundingOption,
+  rankHyperliquidFundingExtremes,
+} from 'echarts-crypto-live/analytics';
+```
+
 ## Verification
 
 ```bash
-npm run typecheck && npm run build && npm run smoke && npm pack --dry-run
+npm run typecheck && npm run build && npm test && npm run smoke && npm pack --dry-run
 ```
 
-`npm run smoke` is a zero-key live mainnet check. It verifies client cache reuse, CLI parsing and exit codes, `/api/health`, 11 HTTP 400 rejections and the JSON 404, Hyperliquid candles and depth, exchange deduplication, 10/10 exchange order books, and the live Hyperliquid SSE stream including teardown on disconnect.
+`npm run smoke` is a zero-key live mainnet check. It verifies client cache reuse, CLI parsing and exit codes, `/api/health`, 11 HTTP 400 rejections and the JSON 404, Hyperliquid candles and depth, exchange deduplication, 10/10 exchange order books, the live Hyperliquid SSE stream including teardown on disconnect, and all three live `/api/analytics/*` routes.
 
 ## Siebly SDKs used
 

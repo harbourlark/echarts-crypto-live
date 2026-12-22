@@ -1,9 +1,27 @@
+export {
+  buildEChartsCandlestickOption,
+  buildEChartsDepthOption,
+  buildEChartsFundingOption,
+  buildEChartsSpreadOption,
+  computeOrderBookImbalance,
+  rankHyperliquidFundingExtremes,
+  summariseCandles,
+  summariseCrossExchangeSpread,
+  type CandleSummary,
+  type CrossExchangeSpreadSummary,
+  type EChartsOptionObject,
+  type ExchangeSpreadMetric,
+  type HyperliquidFundingMetric,
+  type HyperliquidFundingRanking,
+  type OrderBookImbalance,
+} from './analytics.js';
 export { buildDepthSnapshot } from './depth.js';
 export { clearClientCache, getHtxFuturesClient, getPublicClient, type PublicClientMap } from './clients.js';
 export {
   fetchAllExchangeDepths,
   fetchExchangeCandles,
   fetchExchangeOrderBook,
+  fetchHyperliquidFundingSnapshot,
   isCandleInterval,
   isExchangeId,
   normaliseBaseAsset,

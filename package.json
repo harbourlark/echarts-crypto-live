@@ -1,6 +1,6 @@
 {
   "name": "echarts-crypto-live",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "description": "Real-time crypto candlestick, L2 order book depth, and 10-exchange spread dashboard built with Apache ECharts v5, TypeScript, and the Siebly SDKs (Hyperliquid, Binance, Bybit, OKX, Bitget, KuCoin, Gate, Coinbase, Kraken, HTX). Read-only, no API keys.",
   "type": "module",
   "license": "MIT",
@@ -15,6 +15,10 @@
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
     },
+    "./analytics": {
+      "types": "./dist/analytics.d.ts",
+      "import": "./dist/analytics.js"
+    },
     "./server": {
       "types": "./dist/server.d.ts",
       "import": "./dist/server.js"
@@ -24,9 +28,10 @@
   "scripts": {
     "build": "tsc",
     "typecheck": "tsc --noEmit",
+    "test": "node --test test/*.test.mjs",
     "start": "node dist/server.js",
     "smoke": "node dist/smoke.js",
-    "prepublishOnly": "npm run typecheck && npm run build"
+    "prepublishOnly": "npm run typecheck && npm run build && npm test"
   },
   "keywords": [
     "echarts",
@@ -69,7 +74,12 @@
     "typescript-sdk",
     "javascript-sdk",
     "nodejs",
-    "siebly"
+    "siebly",
+    "hyperliquid-typescript-sdk",
+    "hyperliquid-javascript-sdk",
+    "binance-typescript-sdk",
+    "funding-rate",
+    "order-book-imbalance"
   ],
   "engines": {
     "node": ">=20.0.0"

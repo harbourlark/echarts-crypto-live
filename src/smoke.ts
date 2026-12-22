@@ -17,7 +17,7 @@ interface CandlesPayload {
   bars: CandleBar[];
 }
 
-const TOTAL = 9;
+const TOTAL = 12;
 let step = 0;
 function pass(message: string): void {
   step += 1;
@@ -164,6 +164,44 @@ async function main(): Promise<void> {
     for (let i = 0; i < 20 && running.activeStreams() > 0; i += 1) await sleep(100);
     if (running.activeStreams() !== 0) throw new Error('SSE stream not torn down after disconnect');
     pass('/api/stream Hyperliquid BTC live SSE ok (' + events.length + ' events: ' + events.join(', ') + '; teardown ok, 0 active streams)');
+
+    // 10. /api/analytics/imbalance
+    const imbRes = await fetch(baseUrl + '/api/analytics/imbalance?exchange=hyperliquid&symbol=BTC&levels=10');
+    if (imbRes.status !== 200) throw new Error('/api/analytics/imbalance returned ' + imbRes.status);
+    const imbPayload = (await imbRes.json()) as {
+      imbalance: { bestBid: number; bestAsk: number; imbalanceRatio: number };
+      echartsOption: { series: unknown[] };
+    };
+    if (imbPayload.imbalance.bestBid <= 0 || imbPayload.imbalance.bestAsk <= 0 || imbPayload.echartsOption.series.length !== 2) {
+      throw new Error('Unexpected /api/analytics/imbalance payload');
+    }
+    pass('/api/analytics/imbalance Hyperliquid BTC ok (ratio=' + imbPayload.imbalance.imbalanceRatio + ', ECharts depth option ready)');
+
+    // 11. /api/analytics/spread
+    const spreadRes = await fetch(baseUrl + '/api/analytics/spread?symbol=BTC&exchanges=hyperliquid,binance,okx');
+    if (spreadRes.status !== 200) throw new Error('/api/analytics/spread returned ' + spreadRes.status);
+    const spreadPayload = (await spreadRes.json()) as {
+      summary: { okCount: number; medianMidPrice: number; tightestSpread: { exchange: string; spreadBps: number } };
+      echartsOption: { series: unknown[] };
+    };
+    if (spreadPayload.summary.okCount !== 3 || !spreadPayload.summary.tightestSpread || spreadPayload.echartsOption.series.length !== 2) {
+      throw new Error('Unexpected /api/analytics/spread payload');
+    }
+    pass('/api/analytics/spread ok (3/3 venues, median=$' + spreadPayload.summary.medianMidPrice.toFixed(2) + ', tightest=' + spreadPayload.summary.tightestSpread.exchange + ')');
+
+    // 12. /api/analytics/funding
+    const fundRes = await fetch(baseUrl + '/api/analytics/funding?limit=5');
+    if (fundRes.status !== 200) throw new Error('/api/analytics/funding returned ' + fundRes.status);
+    const fundPayload = (await fundRes.json()) as {
+      count: number;
+      ranking: { totalMarkets: number; highestPositive: Array<{ coin: string; fundingRateAnnualisedPct: number }> };
+      echartsOption: { series: unknown[] };
+    };
+    if (fundPayload.count < 50 || fundPayload.ranking.highestPositive.length !== 5 || fundPayload.echartsOption.series.length !== 1) {
+      throw new Error('Unexpected /api/analytics/funding payload');
+    }
+    const topFund = fundPayload.ranking.highestPositive[0]!;
+    pass('/api/analytics/funding ok (' + fundPayload.count + ' Hyperliquid perps, top=' + topFund.coin + ' ' + topFund.fundingRateAnnualisedPct + '% ann.)');
 
     console.log('ALL ' + TOTAL + ' LIVE MAINNET SMOKE CHECKS PASSED.');
   } finally {

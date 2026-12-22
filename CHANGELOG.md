@@ -2,6 +2,15 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.2.0] - 2026-12-22
+
+### Added
+- Pure zero-network `echarts-crypto-live/analytics` subpath (`src/analytics.ts`): `computeOrderBookImbalance`, `summariseCrossExchangeSpread`, `summariseCandles`, `rankHyperliquidFundingExtremes`, plus Apache ECharts v5 option builders (`buildEChartsCandlestickOption`, `buildEChartsDepthOption`, `buildEChartsSpreadOption`, `buildEChartsFundingOption`).
+- Live Hyperliquid funding snapshot helper (`fetchHyperliquidFundingSnapshot`) backed by `@siebly/hyperliquid-api` (`getPerpAssetContexts`).
+- Three typed HTTP analytics routes returning both structured metrics and ready-to-render Apache ECharts v5 `echartsOption` payloads: `GET /api/analytics/imbalance`, `GET /api/analytics/spread`, and `GET /api/analytics/funding`.
+- Deterministic 11-test `node:test` unit suite (`test/analytics.test.mjs`) wired into `npm test`, `prepublishOnly`, and Node 20/22 GitHub Actions CI.
+- Expanded live mainnet smoke suite from 9 to 12 checks covering all three analytics endpoints.
+
 ## [0.1.1] - 2026-12-21
 
 ### Added

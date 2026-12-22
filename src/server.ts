@@ -10,11 +10,20 @@ import {
   type DefaultLogger,
   type WebsocketMessageEvent,
 } from '@siebly/hyperliquid-api';
+import {
+  buildEChartsDepthOption,
+  buildEChartsFundingOption,
+  buildEChartsSpreadOption,
+  computeOrderBookImbalance,
+  rankHyperliquidFundingExtremes,
+  summariseCrossExchangeSpread,
+} from './analytics.js';
 import { buildDepthSnapshot } from './depth.js';
 import {
   fetchAllExchangeDepths,
   fetchExchangeCandles,
   fetchExchangeOrderBook,
+  fetchHyperliquidFundingSnapshot,
   isCandleInterval,
   isExchangeId,
   normaliseBaseAsset,
@@ -202,6 +211,63 @@ export async function startServer(options: ServerOptions): Promise<RunningServer
         const exchanges = parseExchangeList(q.get('exchanges'));
         const comparison = await fetchAllExchangeDepths(symbol, exchanges, 50, options.testnet);
         sendJson(res, 200, comparison);
+        return;
+      }
+
+      if (reqUrl.pathname === '/api/analytics/imbalance') {
+        const exchange = parseExchangeParam(q.get('exchange'));
+        const symbol = parseSymbolParam(q.get('symbol'), defaultCoin);
+        const levelsRaw = q.get('levels');
+        let levels = 10;
+        if (levelsRaw !== null && levelsRaw !== '') {
+          const parsed = Number(levelsRaw);
+          if (!Number.isInteger(parsed) || parsed < 1 || parsed > 50) {
+            throw new HttpError(400, 'invalid levels: expected an integer between 1 and 50');
+          }
+          levels = parsed;
+        }
+        const book = await fetchExchangeOrderBook(exchange, symbol, Math.max(levels, 25), options.testnet);
+        const snapshot = buildDepthSnapshot(book, Math.max(levels, 25));
+        const imbalance = computeOrderBookImbalance(book, levels);
+        sendJson(res, 200, {
+          exchange,
+          symbol,
+          imbalance,
+          echartsOption: buildEChartsDepthOption(snapshot),
+        });
+        return;
+      }
+
+      if (reqUrl.pathname === '/api/analytics/spread') {
+        const symbol = parseSymbolParam(q.get('symbol'), defaultCoin);
+        const exchanges = parseExchangeList(q.get('exchanges'));
+        const comparison = await fetchAllExchangeDepths(symbol, exchanges, 50, options.testnet);
+        const summary = summariseCrossExchangeSpread(comparison);
+        sendJson(res, 200, {
+          symbol,
+          summary,
+          echartsOption: buildEChartsSpreadOption(summary),
+        });
+        return;
+      }
+
+      if (reqUrl.pathname === '/api/analytics/funding') {
+        const limitRaw = q.get('limit');
+        let limit = 10;
+        if (limitRaw !== null && limitRaw !== '') {
+          const parsed = Number(limitRaw);
+          if (!Number.isInteger(parsed) || parsed < 1 || parsed > 50) {
+            throw new HttpError(400, 'invalid limit: expected an integer between 1 and 50');
+          }
+          limit = parsed;
+        }
+        const entries = await fetchHyperliquidFundingSnapshot(options.testnet);
+        const ranking = rankHyperliquidFundingExtremes(entries, limit);
+        sendJson(res, 200, {
+          count: entries.length,
+          ranking,
+          echartsOption: buildEChartsFundingOption(ranking),
+        });
         return;
       }
 

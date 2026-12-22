@@ -71,3 +71,12 @@ export interface ComparisonSummary {
   timestampMs: number;
   exchanges: DepthSnapshot[];
 }
+
+export interface HyperliquidFundingEntry {
+  coin: string;
+  fundingRateHourly: number;
+  markPx: number;
+  midPx: number | null;
+  openInterest: number;
+  dayNtlVlm: number;
+}

@@ -9,6 +9,7 @@ import {
   type ComparisonSummary,
   type DepthSnapshot,
   type ExchangeId,
+  type HyperliquidFundingEntry,
   type NormalizedOrderBook,
 } from './types.js';
 
@@ -544,4 +545,32 @@ export async function fetchAllExchangeDepths(
     timestampMs: Date.now(),
     exchanges: snapshots,
   };
+}
+
+export async function fetchHyperliquidFundingSnapshot(
+  testnet = false,
+): Promise<HyperliquidFundingEntry[]> {
+  const client = getPublicClient('hyperliquid', testnet);
+  const [meta, ctxs] = await client.getPerpAssetContexts();
+  const entries: HyperliquidFundingEntry[] = [];
+  for (let i = 0; i < meta.universe.length && i < ctxs.length; i += 1) {
+    const asset = meta.universe[i];
+    const ctx = ctxs[i];
+    if (!asset || !ctx) continue;
+    const fundingRateHourly = Number(ctx.funding);
+    const markPx = Number(ctx.markPx);
+    const midPx = ctx.midPx ? Number(ctx.midPx) : null;
+    const openInterest = Number(ctx.openInterest);
+    const dayNtlVlm = Number(ctx.dayNtlVlm);
+    if (!Number.isFinite(fundingRateHourly) || !Number.isFinite(markPx) || markPx <= 0) continue;
+    entries.push({
+      coin: asset.name,
+      fundingRateHourly,
+      markPx,
+      midPx: midPx !== null && Number.isFinite(midPx) ? midPx : null,
+      openInterest: Number.isFinite(openInterest) ? openInterest : 0,
+      dayNtlVlm: Number.isFinite(dayNtlVlm) ? dayNtlVlm : 0,
+    });
+  }
+  return entries;
 }
