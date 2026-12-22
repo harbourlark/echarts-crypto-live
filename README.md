@@ -137,13 +137,13 @@ All 10 active Siebly SDKs power this dashboard. Full docs live at [docs.siebly.c
 | Exchange | npm package | Docs and site | GitHub |
 | --- | --- | --- | --- |
 | Hyperliquid | [`@siebly/hyperliquid-api`](https://www.npmjs.com/package/@siebly/hyperliquid-api) | [docs.siebly.com/hyperliquid/](https://docs.siebly.com/hyperliquid/) | [sieblyio/hyperliquid-api](https://github.com/sieblyio/hyperliquid-api) |
-| Binance | [`binance`](https://www.npmjs.com/package/binance) | [siebly.io](https://siebly.io/) | [tiagosiebler/binance](https://github.com/tiagosiebler/binance) |
-| Bybit | [`bybit-api`](https://www.npmjs.com/package/bybit-api) | [docs.siebly.com/bybit/](https://docs.siebly.com/bybit/) | [tiagosiebler/bybit-api](https://github.com/tiagosiebler/bybit-api) |
-| OKX | [`okx-api`](https://www.npmjs.com/package/okx-api) | [siebly.com](https://siebly.com/) | [tiagosiebler/okx-api](https://github.com/tiagosiebler/okx-api) |
-| Bitget | [`bitget-api`](https://www.npmjs.com/package/bitget-api) | [siebly.io](https://siebly.io/) | [tiagosiebler/bitget-api](https://github.com/tiagosiebler/bitget-api) |
-| KuCoin | [`kucoin-api`](https://www.npmjs.com/package/kucoin-api) | [docs.siebly.com/kucoin/](https://docs.siebly.com/kucoin/) | [tiagosiebler/kucoin-api](https://github.com/tiagosiebler/kucoin-api) |
-| Gate | [`gateio-api`](https://www.npmjs.com/package/gateio-api) | [siebly.com](https://siebly.com/) | [tiagosiebler/gateio-api](https://github.com/tiagosiebler/gateio-api) |
-| Coinbase | [`coinbase-api`](https://www.npmjs.com/package/coinbase-api) | [siebly.io](https://siebly.io/) | [tiagosiebler/coinbase-api](https://github.com/tiagosiebler/coinbase-api) |
+| Binance | [`binance`](https://www.npmjs.com/package/binance) | [siebly.io](https://siebly.io/) | [sieblyio/binance](https://github.com/sieblyio/binance) |
+| Bybit | [`bybit-api`](https://www.npmjs.com/package/bybit-api) | [docs.siebly.com/bybit/](https://docs.siebly.com/bybit/) | [sieblyio/bybit-api](https://github.com/sieblyio/bybit-api) |
+| OKX | [`okx-api`](https://www.npmjs.com/package/okx-api) | [siebly.com](https://siebly.com/) | [sieblyio/okx-api](https://github.com/sieblyio/okx-api) |
+| Bitget | [`bitget-api`](https://www.npmjs.com/package/bitget-api) | [siebly.io](https://siebly.io/) | [sieblyio/bitget-api](https://github.com/sieblyio/bitget-api) |
+| KuCoin | [`kucoin-api`](https://www.npmjs.com/package/kucoin-api) | [docs.siebly.com/kucoin/](https://docs.siebly.com/kucoin/) | [sieblyio/kucoin-api](https://github.com/sieblyio/kucoin-api) |
+| Gate | [`gateio-api`](https://www.npmjs.com/package/gateio-api) | [siebly.com](https://siebly.com/) | [sieblyio/gateio-api](https://github.com/sieblyio/gateio-api) |
+| Coinbase | [`coinbase-api`](https://www.npmjs.com/package/coinbase-api) | [siebly.io](https://siebly.io/) | [sieblyio/coinbase-api](https://github.com/sieblyio/coinbase-api) |
 | Kraken | [`@siebly/kraken-api`](https://www.npmjs.com/package/@siebly/kraken-api) | [docs.siebly.com/kraken/](https://docs.siebly.com/kraken/) | [sieblyio/kraken-api](https://github.com/sieblyio/kraken-api) |
 | HTX | [`@siebly/htx-api`](https://www.npmjs.com/package/@siebly/htx-api) | [siebly.com](https://siebly.com/) | [sieblyio/htx-api](https://github.com/sieblyio/htx-api) |
 
