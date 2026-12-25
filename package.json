@@ -79,7 +79,8 @@
     "hyperliquid-javascript-sdk",
     "binance-typescript-sdk",
     "funding-rate",
-    "order-book-imbalance"
+    "order-book-imbalance",
+    "crypto-exchange-api-typescript"
   ],
   "engines": {
     "node": ">=20.0.0"
@@ -107,7 +108,8 @@
     "README.md",
     "LICENSE",
     "CHANGELOG.md",
-    "SECURITY.md"
+    "SECURITY.md",
+    "llms.txt"
   ],
   "repository": {
     "type": "git",
