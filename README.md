@@ -1,5 +1,6 @@
 # echarts-crypto-live
 
+[![npm version](https://img.shields.io/npm/v/echarts-crypto-live.svg)](https://www.npmjs.com/package/echarts-crypto-live)
 [![CI](https://github.com/harbourlark/echarts-crypto-live/actions/workflows/ci.yml/badge.svg)](https://github.com/harbourlark/echarts-crypto-live/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 ![Node.js >=20](https://img.shields.io/badge/node-%3E%3D20-brightgreen.svg)
